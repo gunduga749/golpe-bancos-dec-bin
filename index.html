@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Golpe binario</title>
+<meta name="claude:search" content="Juego educativo de cajas fuertes para practicar el paso de decimal a binario. El jugador abre diez puertas blindadas redondas poniendo cada número en binario con interruptores, antes de que llegue la policía. Cuenta atrás que se pone roja, puntos flotantes, cuatro niveles de dificultad y recuento final. Aspecto de cámara acorazada de acero sobre fondo verde azulado oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d3a42;--deep:#082a31;--panel:#e6ecec;--ink:#0b2429;--soft:#49636a;--on:#13b892;--gold:#ffd257;--red:#ff4438}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:500 18px/1.4 "Saira Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:14px 16px 32px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 18px;border-radius:8px;border:2px solid currentColor;background:none;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #ff9d2e;outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+h1{font-size:clamp(25px,6vw,32px);line-height:1.05;margin:0;font-weight:700;flex:1}
+header button{border-color:#ffffff55;padding:4px 10px;font-size:16px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-top:8px}
+.hud span{font-size:16px;color:#c5dadd}.hud b{display:block;font-size:26px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.hud span:last-child{text-align:right}
+#clock{font-size:clamp(46px,9vw,68px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+#clock.hot{animation:beat 1s infinite}@keyframes beat{50%{transform:scale(1.07)}}
+.road{position:relative;height:34px;margin:6px 0 10px;border-bottom:3px solid #ffffff40}
+.road i{position:absolute;left:0;bottom:-3px;height:3px;background:var(--red);width:0}
+#car{position:absolute;bottom:0;left:0;width:58px;height:29px}
+#bank{position:absolute;right:0;bottom:0;width:34px;height:32px}
+.bl{animation:bl 1.2s infinite}.bl.r{animation-delay:-.6s}@keyframes bl{0%,45%{opacity:1}55%,95%{opacity:.2}}
+</style>
+<header><h1>Golpe binario</h1><button id="snd" aria-pressed="true">Sonido: sí</button><button id="pause" hidden>Pausa</button></header>
+<div class="hud"><span>Caja fuerte<b id="box">1 de 10</b></span><div id="clock" role="timer">0:00</div><span>Puntos<b id="pts">0</b></span></div>
+<div class="road" aria-hidden="true"><i id="trail"></i>
+<svg id="bank" viewBox="0 0 34 32" fill="#e6ecec"><path d="M17 0 34 10H0z"/><path d="M3 12h5v14H3zM14.500 12h5v14h-5zM26 12h5v14h-5zM0 28h34v4H0z"/></svg>
+<svg id="car" viewBox="0 0 58 29"><rect class="bl" x="22" y="1" width="7" height="5" rx="1.500" fill="#ff4438"/><rect class="bl r" x="29" y="1" width="7" height="5" rx="1.500" fill="#4aa3ff"/><path d="M2 14 13 13 20 6h17l9 8 9 2q2 1 2 4v4H2z" fill="#fff"/><path d="M1 17h56v5H1z" fill="#2462b8"/><path d="M17 13l5-5h6v5zM30 8h6l6 5H30z" fill="#0b2429"/><g fill="#0b1a1d"><circle cx="13" cy="23" r="5.500"/><circle cx="45" cy="23" r="5.500"/></g><g fill="#b9c6c9"><circle cx="13" cy="23" r="2.200"/><circle cx="45" cy="23" r="2.200"/></g></svg></div>
+
+<style>
+.play{display:grid;gap:14px}
+#name{margin:0 auto 10px;width:fit-content;max-width:100%;padding:3px 18px 4px;border-radius:6px;background:var(--gold);color:#2b1c00;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.15;text-align:center}
+#stage{position:relative;perspective:1000px;width:min(100%,23vh,460px);min-width:165px;margin:auto;aspect-ratio:1;--a:#e3eaec;--b:#6f8288}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#door{transform-origin:9% 50%;transition:transform 1.3s cubic-bezier(.5,0,.2,1)}
+.open #door{transform:rotateY(-78deg);transition-delay:.55s}
+#wheel{transform-origin:200px 200px;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.bolt{transition:transform .45s}.bolt.ok{transform:translateX(-26px)}
+.bolt rect{fill:#f3f7f8;stroke:#33474d;stroke-width:2}.bolt.ok rect{fill:var(--on)}
+#hub{font-weight:700;font-size:54px;text-anchor:middle;fill:#fff}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.fl{position:absolute;left:50%;top:34%;translate:-50% 0;font-size:clamp(56px,9vw,88px);line-height:1;font-weight:700;color:var(--gold);-webkit-text-stroke:8px #082a31;paint-order:stroke fill;white-space:nowrap;pointer-events:none;z-index:3;text-align:center;animation:fl 1.7s ease-out forwards}
+.fl small{display:block;font-size:24px}
+@keyframes fl{0%{transform:translateY(30px) scale(.5);opacity:0}18%{transform:none;opacity:1}65%{opacity:1}100%{transform:translateY(-130px);opacity:0}}
+#jail{position:absolute;inset:-2%;z-index:2;background:repeating-linear-gradient(90deg,#0000 0 11%,#1b2b30 11% 11.600%,#93a5aa 12.300% 13%,#1b2b30 14% 14.500%);animation:drop .5s ease-in}
+@keyframes drop{from{transform:translateY(-110%)}}
+#pass{position:fixed;left:0;right:0;top:56%;z-index:9;padding:14px 16px 18px;background:var(--deep);border-block:5px solid #ffa51f;text-align:center;text-transform:uppercase;font-weight:700;font-size:clamp(44px,11vw,120px);line-height:1;color:#ffa51f;pointer-events:none;animation:ps 4.500s both}
+#pass b{display:block;font-size:.62em;color:#fff}
+@keyframes ps{0%{transform:scaleY(0);opacity:0}7%{transform:none;opacity:1}90%{opacity:1}100%{opacity:0}}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.dots i{width:15px;height:15px;border-radius:50%;border:2px solid #a9c3c7}.dots .ok{background:var(--on);border-color:var(--on)}.dots .now{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--bg);background:var(--gold)}
+@media(min-width:860px){.play{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:40px;align-items:center}#stage{width:min(100%,58vh)}}
+</style>
+<div class="play"><div>
+<p id="name" hidden></p>
+<div id="stage" aria-hidden="true">
+<svg viewBox="0 0 400 400"><defs>
+<linearGradient id="fr" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#a9b9bd"/><stop offset="1" stop-color="#3b5056"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe694"/><stop offset="1" stop-color="#d99a1c"/></linearGradient><clipPath id="cp"><circle cx="200" cy="200" r="164"/></clipPath></defs>
+<circle cx="206" cy="210" r="194" fill="#061f24"/><circle cx="200" cy="200" r="194" fill="url(#fr)"/><g id="rivets" fill="#253a40"></g>
+<circle cx="200" cy="200" r="166" fill="#04161a"/>
+<g clip-path="url(#cp)"><path d="M0 0h400v270H0z" fill="#17363c"/><path d="M60 120h280v8H60zM60 200h280v8H60z" fill="#0a2025"/><path d="M0 270h400v130H0z" fill="#0c2328"/><g id="gold" fill="url(#gd)" stroke="#8a5a08" stroke-width="2"></g></g></svg>
+<svg id="door" viewBox="0 0 400 400"><defs><linearGradient id="dr" x1=".1" y1="0" x2=".8" y2="1"><stop style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient><linearGradient id="dr2" x1=".1" y1="0" x2=".8" y2="1"><stop style="stop-color:var(--b)"/><stop offset="1" style="stop-color:var(--a)"/></linearGradient></defs>
+<path d="M14 150h34v36H14zM14 214h34v36H14z" fill="#8fa1a6" stroke="#22363b" stroke-width="3"/>
+<circle cx="200" cy="200" r="165" fill="url(#dr)" stroke="#22363b" stroke-width="3"/><g id="bolts"></g>
+<circle cx="200" cy="200" r="120" fill="url(#dr2)" stroke="#22363b" stroke-width="3"/><circle cx="200" cy="200" r="108" fill="url(#dr)"/>
+<g id="wheel"></g><circle cx="200" cy="200" r="56" fill="#0b2429" stroke="#f3f7f8" stroke-width="6"/><text id="hub" x="200" y="219"></text></svg>
+<div id="jail" hidden></div></div>
+<div class="dots" id="dots" aria-hidden="true"></div></div>
+
+<style>
+.panel{background:var(--panel);color:var(--ink);border-radius:14px;padding:clamp(12px,2.500vw,28px)}
+.panel h2{margin:0 0 8px;font-size:clamp(26px,4vw,36px);line-height:1.1}.panel p{margin:0 0 12px;max-width:62ch}
+.go{width:100%;min-height:54px;background:#0d5a66;border-color:#0d5a66;color:#fff;font-size:22px}
+#slots{display:flex;gap:6px;margin-bottom:8px}
+#slots button{flex:1;padding:4px;border-color:#8ba0a5;font-size:23px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#slots .now{background:#0b2429;border-color:#0b2429;color:#fff}#slots .ok{background:var(--on);border-color:var(--on);color:#04201a}
+#what{font-weight:600}.panel p#what{margin:0 0 4px}
+#g{direction:rtl;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,74px);gap:clamp(3px,.8vw,8px);justify-content:center}
+.c{direction:ltr;display:grid;gap:5px}
+.h{width:100%;height:44px;padding:0;border:2px solid #8ba0a5;border-radius:7px;background:#fff;text-align:center;font-size:clamp(17px,3vw,25px);font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.h{font-size:16px;letter-spacing:-.05em}}
+.h[readonly]{background:#0b2429;border-color:#0b2429;color:#fff}
+.b{padding:0;min-height:56px;border:2px solid #49636a;border-radius:7px;background:#c3cfd1;font-size:25px;font-weight:700}
+.b.on{background:var(--on);border-color:#075c49;color:#04201a}
+.panel #tip{font-size:16px;color:var(--soft);margin:8px 0}
+.panel #msg{min-height:1.4em;margin:0 0 8px;font-weight:600;text-align:center;max-width:none}#msg.bad{color:#b3170d}#msg.ok{color:#066049}
+fieldset{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 4px;font-weight:600}
+fieldset button{flex:1;padding:6px 8px}fieldset [aria-pressed=true]{background:#0b2429;border-color:#0b2429;color:#fff}
+#menu table{margin:14px 0 0}table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}td,th{padding:5px 0;border-bottom:1px solid #a9b8bb;text-align:left;font-weight:500}td:last-child,th:last-child{text-align:right;font-weight:700}
+tr.t td{font-size:30px;font-weight:700;border:0;line-height:1.1}
+</style>
+<div id="pass" lang="en" role="status" hidden></div>
+<section class="panel">
+<div id="menu"><h2>Diez cajas fuertes y la policía en camino</h2>
+<p><b>Hemos jaqueado las claves de los diez bancos más importantes de la ciudad. Sólo necesitamos un experto hacker que sepa traducir los números a binario.</b></p>
+<p>Pasa cada número a binario, ponlo en los interruptores y pulsa «Probar combinación». Cuando aciertes todos los números, la puerta se abre.</p>
+<fieldset id="pace"><legend>Tiempo</legend><button data-p="1.600">Con calma</button><button data-p="1">Normal</button><button data-p=".7">Rápido</button></fieldset>
+<button class="go" id="start">Empezar el golpe</button>
+<table><thead><tr><th>Candado</th><th>Números</th><th>Puntos</th></tr></thead><tbody id="lv"></tbody></table></div>
+<div id="work" hidden><div id="slots"></div><p id="what"></p><div id="g"></div>
+<p id="tip">Arriba puedes ir dividiendo entre 2. Abajo, toca para poner 1 si es impar.</p>
+<p id="msg" role="status"></p><button class="go" id="try">Probar combinación</button></div>
+<div id="paused" hidden><h2>Juego en pausa</h2><p>El reloj está parado y los números, ocultos.</p><button class="go" id="resume">Seguir</button></div>
+<div id="opened" hidden><h2 id="oh"></h2><p id="op"></p><button class="go" id="next">Siguiente caja</button></div>
+<div id="end" hidden><h2 id="eh"></h2><p id="ep"></p><table><tbody id="et"></tbody></table><button class="go" id="again">Jugar otra vez</button></div>
+</section></div></main>
+<script>{
+const $=i=>document.getElementById(i),KEY='golpe-binario-1';
+const LV={F:['Fácil',4,15,100,25],M:['Medio',16,63,250,45],D:['Difícil',64,255,500,65],I:['Impenetrable',256,999,1000,90]};
+const BOX=['FFF','FFMM','FMMM','MMMD','MMDD','MDDD','DDDD','DDDI','DDIII','IIIII'];
+const BANK=['Caja Motril','AmuñeBank','Salobreña Financials','Caja Granada','Banco Mediterráneo','La Motrileña International','Trump and Bros','Banco de España','Emiratos Bank','Banco Mundial'];
+const TINT=[['#e3eaec','#6f8288'],['#d3e4ee','#517489'],['#f0c9ac','#93563a'],['#eddfa6','#8d7638'],['#cfd6c4','#5d6b56'],['#e2cfd8','#7b5566'],['#c4cdd6','#3e4d5e'],['#e6b59a','#6f3222'],['#a9b4b8','#2c3b41'],['#f5dc8a','#7a5310']];
+let pref={best:0,son:true,pace:1},S={phase:'menu',lv:0,pts:0,bonus:0,hits:{F:0,M:0,D:0,I:0},left:0,total:1,nums:[],cur:0,pace:1,spin:0},last=0;
+try{Object.assign(pref,JSON.parse(localStorage.getItem(KEY)))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pref))}catch{}};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+const bin=n=>n.toString(2);
+// sonido
+let ac;const beep=(f,t=.12,d=0,type='triangle',v=.12)=>{if(!pref.son)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+t);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+t)}catch{}};
+const logro=new Audio('logro.mp3');logro.preload='auto';
+const fanfare=()=>{if(pref.son){logro.currentTime=0;logro.play().catch(()=>{})}};
+let pt;const passed=on=>{clearTimeout(pt);const e=$('pass');e.hidden=!on;e.innerHTML=on?'Mission passed!<b>Respect +</b>':'';if(!on&&S.hold){S.hold=false;doorView()}if(on)pt=setTimeout(()=>passed(false),4500)};
+// dibujo fijo
+const ring=(n,f)=>Array.from({length:n},(_,i)=>f(i*360/n,i)).join('');
+$('rivets').innerHTML=ring(20,a=>`<circle cx="380" cy="200" r="5" transform="rotate(${a} 200 200)"/>`);
+$('wheel').innerHTML=ring(5,a=>`<g transform="rotate(${a-90} 200 200)"><rect x="240" y="192" width="62" height="16" fill="#d7e0e2" stroke="#22363b" stroke-width="2"/><circle cx="304" cy="200" r="14" fill="#b4232a" stroke="#22363b" stroke-width="3"/></g>`);
+$('gold').innerHTML=[[90,318],[160,318],[230,318],[125,288],[195,288],[160,258]].map(([x,y])=>`<path d="M${x+8} ${y}h52l10 30h-72z"/>`).join('');
+$('lv').innerHTML=Object.values(LV).map(l=>`<tr><td>${l[0]}</td><td>${l[1]} a ${l[2]}</td><td>${fmt(l[3])}</td></tr>`).join('');
+
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const float=(t,s)=>{const e=document.createElement('div');e.className='fl';e.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;e.append(m)}$('stage').append(e);setTimeout(()=>e.remove(),1700)};
+const clock=()=>{
+  const run=S.phase!=='menu',f=run?Math.max(0,Math.min(1,S.left/S.total)):1,s=Math.ceil(Math.max(0,S.left)/1000),red=Math.min(100,Math.max(0,(1-f)*125));
+  $('clock').textContent=run?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'–:––';
+  $('clock').style.color=`color-mix(in oklab,var(--red) ${red}%,#fff)`;
+  $('clock').classList.toggle('hot',S.phase==='play'&&f<.2);
+  const x=`calc((100% - 96px)*${1-f})`;$('car').style.left=x;$('trail').style.width=x;
+};
+const doorView=()=>{
+  const t=TINT[S.lv];$('stage').style.setProperty('--a',t[0]);$('stage').style.setProperty('--b',t[1]);
+  const B=S.nums.length?S.nums:BOX[0].split('').map(()=>({}));
+  if($('bolts').childElementCount!==B.length*2||$('bolts').dataset.l!=S.lv){$('bolts').dataset.l=S.lv;
+    $('bolts').innerHTML=ring(B.length*2,a=>`<g transform="rotate(${a-90} 200 200)"><g class="bolt"><rect x="300" y="186" width="72" height="28" rx="5"/></g></g>`)}
+  [...$('bolts').querySelectorAll('.bolt')].forEach((e,i)=>e.classList.toggle('ok',!!B[i%B.length].ok));
+  $('wheel').style.transform=`rotate(${S.spin*72}deg)`;
+  $('hub').textContent=S.phase==='play'?(S.nums[S.cur]?.n??''):S.phase==='paused'?'II':'';
+  $('stage').classList.toggle('open',(S.phase==='open'||S.phase==='win')&&!S.hold);
+  $('jail').hidden=S.phase!=='over';
+  $('dots').innerHTML=BOX.map((_,i)=>{const done=i<S.lv||(i===S.lv&&(S.phase==='open'||S.phase==='win'));return`<i class="${done?'ok':i===S.lv&&S.phase!=='menu'?'now':''}"></i>`}).join('');
+};
+const slots=()=>{$('slots').innerHTML=S.nums.map((x,i)=>`<button data-i="${i}" class="${x.ok?'ok':i===S.cur?'now':''}" ${x.ok?'disabled':''} aria-label="Número ${x.n}${x.ok?', abierto':''}">${x.n}</button>`).join('')};
+const work=()=>{
+  const x=S.nums[S.cur],l=LV[x.t];slots();
+  $('what').textContent=`Pasa el ${x.n} a binario. ${l[0]}: ${fmt(l[3])} puntos`;
+  $('g').innerHTML=x.b.map((v,i)=>`<div class="c"><input class="h" id="h${i}" inputmode="numeric" maxlength="3" autocomplete="off" value="${i?x.h[i]:x.n}" ${i?'':'readonly tabindex="-1"'} aria-label="División ${i}"><button class="b${v?' on':''}" id="b${i}" aria-pressed="${!!v}" aria-label="Bit ${i+1} desde la derecha">${v}</button></div>`).join('');
+  x.b.forEach((_,i)=>{const h=$('h'+i),b=$('b'+i);
+    h.oninput=()=>{h.value=x.h[i]=h.value.replace(/\D/g,'')};
+    h.onkeydown=e=>{if(e.key==='Enter'){const n=$('h'+(i+1));n?n.focus():$('b0').focus()}};
+    const set=v=>{x.b[i]=v;b.textContent=v;b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',!!v);say('');beep(v?520:380,.05)};
+    b.onclick=()=>set(1-x.b[i]);
+    b.onkeydown=e=>{if(e.key==='0'||e.key==='1'){set(+e.key);$('b'+(i+1))?.focus()}};
+  });
+};
+const view=()=>{
+  for(const[i,p]of[['menu','menu'],['work','play'],['paused','paused'],['opened','open']])$(i).hidden=S.phase!==p;
+  $('end').hidden=S.phase!=='over'&&S.phase!=='win';$('pause').hidden=S.phase!=='play';
+  $('name').hidden=S.phase==='menu';$('name').textContent=BANK[S.lv];$('box').textContent=`${S.lv+1} de 10`;$('pts').textContent=fmt(S.pts);
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===pref.pace));
+  $('snd').textContent='Sonido: '+(pref.son?'sí':'no');$('snd').setAttribute('aria-pressed',pref.son);
+  $('tip').hidden=S.lv>0;if(S.phase==='play')work();
+  if(S.phase==='open'){$('oh').textContent=`¡Has abierto ${BANK[S.lv]}!`;
+    const c={};for(const t of BOX[S.lv+1])c[t]=(c[t]||0)+1;
+    $('op').textContent=`Te sobraban ${S.sec} segundos: +${fmt(S.gain)} puntos. El próximo golpe es en ${BANK[S.lv+1]}, con ${BOX[S.lv+1].length} números: ${Object.entries(c).map(([t,n])=>n+' de nivel '+LV[t][0].toLowerCase()).join(' y ')}.`}
+  if(S.phase==='over'||S.phase==='win'){const w=S.phase==='win',x=S.nums[S.cur];
+    $('eh').textContent=w?'¡Golpe perfecto! Los diez bancos, abiertos':'¡Te ha atrapado la policía!';
+    $('ep').textContent=(w?'Has escapado antes de que llegara la policía.':`Te han pillado en ${BANK[S.lv]}, con ${S.lv} ${S.lv===1?'caja abierta':'cajas abiertas'}. El ${x.n} en binario era ${bin(x.n)}.`)+(S.rec?' ¡Nuevo récord!':` Récord: ${fmt(pref.best)}.`);
+    $('et').innerHTML=Object.entries(LV).map(([k,l])=>`<tr><td>${l[0]}</td><td>${S.hits[k]} × ${fmt(l[3])}</td><td>${fmt(S.hits[k]*l[3])}</td></tr>`).join('')+`<tr><td>Tiempo sobrante</td><td></td><td>${fmt(S.bonus)}</td></tr><tr class="t"><td>Total</td><td></td><td>${fmt(S.pts)}</td></tr>`}
+  doorView();clock();
+};
+const load=lv=>{
+  const used=new Set();S.lv=lv;S.cur=0;S.phase='play';
+  S.nums=[...BOX[lv]].map(t=>{let n;const[,a,z]=LV[t];do n=a+Math.floor(Math.random()*(z-a+1));while(used.has(n));used.add(n);const k=bin(n).length;return{n,t,ok:false,b:Array(k).fill(0),h:Array(k).fill('')}});
+  S.total=S.left=Math.round([...BOX[lv]].reduce((s,t)=>s+LV[t][4],0)*S.pace)*1000;
+  logro.pause();passed(false);last=performance.now();say('');view();scrollTo(0,0);
+};
+const finish=p=>{S.phase=p;S.rec=S.pts>pref.best;if(S.rec){pref.best=S.pts;save()}view();scrollTo(0,0)};
+const tryIt=()=>{
+  if(S.phase!=='play')return;tick();if(S.phase!=='play')return;
+  const x=S.nums[S.cur],want=[...bin(x.n)].reverse().map(Number),bad=x.b.filter((v,i)=>v!==want[i]).length;
+  if(bad){
+    const e=x.h.findIndex((v,i)=>i&&v!==''&&+v!==Math.floor(x.n/2**i));
+    say(e>0?`Revisa la división: el ${x.h[e]} no está bien.`:bad===1?'¡Casi! Hay 1 interruptor mal.':`No se abre. Hay ${bad} interruptores mal.`,'bad');
+    const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');beep(140,.25,0,'sawtooth');return}
+  const p=LV[x.t][3];x.ok=true;S.hits[x.t]++;S.pts+=p;S.spin++;
+  const nx=S.nums.findIndex(y=>!y.ok);
+  if(nx>=0){beep(660);beep(990,.2,.1);float('+'+fmt(p));S.cur=nx;view();say(`¡Clac! El ${x.n} era ${bin(x.n)}.`,'ok');return}
+  S.sec=Math.floor(S.left/1000);S.gain=Math.round(S.sec/S.pace)*10;S.bonus+=S.gain;S.pts+=S.gain;
+  float('+'+fmt(p),'tiempo +'+fmt(S.gain));S.hold=true;fanfare();passed(true);
+  S.lv===9?finish('win'):(S.phase='open',view(),scrollTo(0,0));
+};
+let sec=0;
+const tick=()=>{
+  const now=performance.now(),d=now-last;last=now;if(S.phase!=='play')return;
+  S.left-=d;const s=Math.ceil(S.left/1000);
+  if(s!==sec){sec=s;if(S.left<S.total*.2&&s>0)beep(s%2?880:700,.09,0,'square',.05)}
+  if(S.left<=0){S.left=0;[0,.3,.6,.9].forEach((t,i)=>beep(i%2?620:880,.3,t,'sawtooth',.08));finish('over')}else clock();
+};
+const pause=()=>{if(S.phase==='play'){tick();if(S.phase==='play'){S.phase='paused';view()}}};
+$('slots').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){S.cur=+b.dataset.i;say('');work();doorView()}};
+$('pace').onclick=e=>{const p=e.target.dataset.p;if(p){pref.pace=+p;save();view()}};
+$('snd').onclick=()=>{pref.son=!pref.son;if(!pref.son)logro.pause();save();$('snd').textContent='Sonido: '+(pref.son?'sí':'no');$('snd').setAttribute('aria-pressed',pref.son);beep(660)};
+$('start').onclick=()=>{Object.assign(S,{pts:0,bonus:0,hits:{F:0,M:0,D:0,I:0},pace:pref.pace,spin:0});load(0)};
+$('try').onclick=tryIt;$('next').onclick=()=>load(S.lv+1);$('pause').onclick=pause;
+$('resume').onclick=()=>{S.phase='play';last=performance.now();view()};
+$('again').onclick=()=>{passed(false);Object.assign(S,{phase:'menu',lv:0,pts:0,nums:[],cur:0});view()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const begin=d=>{if(d&&d.phase&&BOX[d.lv]&&Array.isArray(d.nums)){S=d;S.hold=false;if(S.phase==='play')S.phase='paused'}last=performance.now();view();setInterval(tick,200)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(begin):begin(hot?.data);
+}</script></body></html>
